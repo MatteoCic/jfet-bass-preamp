@@ -169,7 +169,6 @@ IDSS e Vp di ogni esemplare si misurano con un solo circuito e un ponticello da 
 
 Il metodo è insensibile alla tensione della batteria: nessuna delle due formule la contiene.
 
-- Procedura: [`PROCEDURA_caratterizzazione.md`](01_Preamplificatore/PROCEDURA_caratterizzazione.md)
 - Foglio dati: [`Caratterizzazione_JFET.xlsx`](01_Preamplificatore/Caratterizzazione_JFET.xlsx)
 
 ---
