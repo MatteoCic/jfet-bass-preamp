@@ -196,8 +196,8 @@ La legge è stata ricavata sui primi quattro esemplari e poi applicata agli altr
 - [x] Metodo di caratterizzazione dei componenti
 - [x] Saldatura dei JFET su adattatori SOT-23
 - [x] Caratterizzazione di 22 esemplari
-- [ ] Montaggio circuito
-- [ ] Misure sul circuito montato
+- [x] Montaggio circuito
+- [x] Misure sul circuito montato
 - [ ] Blocco 2 — controllo di volume e buffer d'uscita
 - [ ] Blocco 3 — equalizzatore Baxandall a 3 bande
 - [ ] Blocco 4 — interfacciamento al DSP
