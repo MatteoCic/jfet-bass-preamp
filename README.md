@@ -143,11 +143,13 @@ Aprire [`01_Preamplificatore/PreampJFET_Clean.asc`](01_Preamplificatore/PreampJF
 
 | direttiva | cosa mostra | risultato atteso |
 |---|---|---|
-| `.op` | punto di lavoro | gate 1.579 V, source 1.644 V, drain 5.613 V |
-| `.ac dec 200 1 100k` | risposta in frequenza | piatta a 4.10 dB |
-| `.step param k list 1 2 3` | tre esemplari di J201 | curve sovrapposte entro 0.1 dB |
+| `.op` | punto di lavoro | gate 1.579 V, source 1.521 V, drain 5.866 V |
+| `.ac dec 200 1 100k` | risposta in frequenza | piatta a 3.93 dB |
+| `.step param k list 1 2 3` | i tre esemplari reali del lotto | curve entro 0.07 dB |
 | `.tran` + `.four` | analisi armonica | vedi tabella distorsione |
 | `.noise` | rumore | ~17 nV/√Hz all'ingresso |
+
+Le tabelle di validazione e distorsione più sopra sono state prodotte con il modello nominale di catalogo (Vp −0.7 V, BETA 1.224 mA/V²), prima della caratterizzazione. Il file contiene ora i tre esemplari misurati.
 
 **Per l'analisi armonica servono queste opzioni**, altrimenti i risultati sono privi di senso:
 
@@ -165,11 +167,25 @@ I risultati di `.four` compaiono in `View → SPICE Error Log` (`Ctrl+L`), non n
 
 ## Caratterizzazione dei componenti
 
-IDSS e Vp di ogni esemplare si misurano con un solo circuito e un ponticello da spostare: una resistenza sul drain per leggere la corrente a $V_{GS} = 0$, una sul source per il punto di autopolarizzazione. Da queste due letture il foglio di calcolo ricava $V_p$, $\beta$ e le righe `.param` già formattate per il modello LTspice.
+Foglio dati: [`Caratterizzazione_JFET.xlsx`](01_Preamplificatore/Caratterizzazione_JFET.xlsx)
 
-Il metodo è insensibile alla tensione della batteria: nessuna delle due formule la contiene.
+22 esemplari misurati uno per uno: IDSS con il source a massa, poi la corrente di autopolarizzazione su 2.2 kΩ. Due letture per pezzo.
 
-- Foglio dati: [`Caratterizzazione_JFET.xlsx`](01_Preamplificatore/Caratterizzazione_JFET.xlsx)
+| | misurato | catalogo |
+|---|---|---|
+| IDSS | 0.242 – 0.610 mA | 0.2 – 1.0 mA |
+| Vp | −0.455 – −0.809 V | −0.3 – −1.5 V |
+| BETA | 0.919 – 1.174 mA/V² | non specificato |
+
+Il lotto copre il 46 % della gamma di catalogo su IDSS, tutta nella metà bassa. Portando i 22 esemplari nel circuito, il guadagno va da 3.887 a 3.988 dB: **0.101 dB su una dispersione di corrente di 2.5:1**. La simulazione sui limiti di catalogo ne prevedeva 0.089.
+
+### Una correlazione che il datasheet non dichiara
+
+$$I_{DSS} = 0.867 |V_p|^{1.59} \qquad r^2 = 0.997$$
+
+Se la dispersione fosse di sola soglia l'esponente varrebbe 2, perché $I_{DSS} = \beta V_p^2$. Vale 1.59 perché BETA cala quando $|V_p|$ cresce e i due effetti si compensano in parte. È il motivo per cui BETA varia del 6 % mentre IDSS varia del 24 %.
+
+La legge è stata ricavata sui primi quattro esemplari e poi applicata agli altri diciotto, misurati in seguito: scarto medio 1.2 %, massimo 2.5 %.
 
 ---
 
@@ -178,7 +194,9 @@ Il metodo è insensibile alla tensione della batteria: nessuna delle due formule
 - [x] Dimensionamento e progetto
 - [x] Validazione in simulazione
 - [x] Metodo di caratterizzazione dei componenti
-- [ ] Montaggio hardware
+- [x] Saldatura dei JFET su adattatori SOT-23
+- [x] Caratterizzazione di 22 esemplari
+- [ ] Montaggio circuito
 - [ ] Misure sul circuito montato
 - [ ] Blocco 2 — controllo di volume e buffer d'uscita
 - [ ] Blocco 3 — equalizzatore Baxandall a 3 bande
