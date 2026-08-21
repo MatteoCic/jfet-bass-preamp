@@ -1,5 +1,5 @@
 # Preamplificatore a JFET per basso elettrico
-Stadio d'ingresso a J201 progettato per massima linearità, validato in simulazione con scarto inferiore allo 0.2% fra calcolo e SPICE.
+Stadio d'ingresso a J201 progettato per massima linearità. Calcolo, simulazione e circuito montato concordano entro lo 0.35 %.
 
 <p align="center">
   <img src="01_Preamplificatore/step_spread.png" width="820"><br>
@@ -104,7 +104,7 @@ Ogni grandezza è stata prima calcolata a mano e poi verificata in LTspice.
 
 ### Distorsione
 
-Verifica sperimentale delle leggi di scala: H2 cresce linearmente con l'ampiezza, H3 col quadrato.
+Leggi di scala verificate in simulazione: H2 cresce linearmente con l'ampiezza, H3 col quadrato. Il confronto con la misura sul circuito montato è più avanti.
 
 | ampiezza | H2 misurata | H2 prevista | H3 misurata | H3 prevista |
 |---|---|---|---|---|
@@ -133,6 +133,34 @@ Il merito è della degenerazione di source. Con $g_m R_s \gg 1$ il guadagno tend
   <em>Dettaglio della banda passante, scala verticale espansa a 0.2 dB di fondo scala.
   Guadagno 4.024 / 4.037 / 4.113 dB — dispersione totale 0.089 dB.</em>
 </p>
+
+### Verifica sul circuito montato
+
+Tre esemplari agli estremi e al centro del lotto, montati e misurati uno per uno.
+
+| grandezza | previsto | misurato |
+|---|---|---|
+| Punto di lavoro, 3 esemplari | — | entro **0.34 %** |
+| Guadagno, pezzo 6 | 3.86 dB | **3.81 – 3.86 dB** |
+| Planarità 40 Hz – 5 kHz | — | **0.036 dB** |
+| Rotazione di fase a 31 Hz | 4.9° | **4.0°** |
+| H2 a 0.3 Vpk | 0.35 % | **0.25 %** |
+
+Il guadagno è stato misurato per due strade indipendenti — rapporto di tensioni
+col multimetro e confronto degli sweep in REW — che concordano entro cinque
+centesimi di decibel.
+
+Con IDSS che varia di 2.52:1 fra l'esemplare più debole e il più forte, il
+guadagno varia di **0.067 dB**, contro gli 0.068 previsti prima di montare il
+circuito.
+
+La misura ha anche localizzato un confine che la simulazione non mostrava: la
+legge $H_2 \propto A$ è verificata entro il 2 % fino a 0.3 Vpk, ma si rompe a
+1 Vpk, dove il margine istantaneo di saturazione scende sotto il mezzo volt —
+molto prima del clipping dichiarato a 1.96 Vpk.
+
+Condizioni di misura, analisi degli scarti e foto del banco:
+[`VALIDAZIONE_hardware.md`](01_Preamplificatore/VALIDAZIONE_hardware.md)
 
 ---
 

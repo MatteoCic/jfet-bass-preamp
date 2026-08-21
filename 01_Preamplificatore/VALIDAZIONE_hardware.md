@@ -126,16 +126,192 @@ esemplari reali 0.068 dB. Misurato: 0.067 dB.
 
 ---
 
+## Guadagno misurato
+
+Misurato direttamente sul pezzo 6, come rapporto fra due tensioni lette con lo
+stesso strumento sulla stessa scala: sinusoide a 100 Hz generata dall'interfaccia
+audio, multimetro in alternata prima all'ingresso e poi all'uscita del circuito.
+
+| | |
+|---|---|
+| $V_{in}$ | 216 mV |
+| $V_{out}$ | 335 mV |
+| **Guadagno** | **3.812 dB** |
+
+Il confronto con la previsione richiede di considerare tutto ciò che carica
+l'uscita, non solo `Rload`:
+
+| carico effettivo | previsto |
+|---|---|
+| solo `Rload` 100 kΩ | 3.916 dB |
+| + ingresso strumento dell'interfaccia, 1 MΩ | 3.862 dB |
+| + puntale del multimetro, 10 MΩ | **3.857 dB** |
+
+| | |
+|---|---|
+| Previsto | 3.857 dB |
+| Misurato | **3.812 dB** |
+| Scarto | −0.045 dB |
+| Incertezza da risoluzione | ±0.048 dB |
+
+Lo scarto è più piccolo dell'incertezza. Con un millivolt di risoluzione su
+entrambe le letture non si risolve meglio di cinque centesimi di decibel: per un
+accordo esatto sarebbero serviti 336.7 mV in uscita, contro i 335 letti.
+
+Un rapporto fra tensioni misurate con lo stesso strumento è insensibile al suo
+errore di guadagno, che si semplifica nella divisione — la stessa proprietà
+sfruttata per il rapporto del partitore di polarizzazione.
+
+---
+
+## Risposta in frequenza
+
+Sweep logaritmico da 5 Hz a 24 kHz generato dall'interfaccia audio, acquisito con
+REW. La risposta della scheda è stata rilevata separatamente in anello chiuso e
+sottratta come calibrazione: quello che segue è il circuito.
+
+| banda | escursione |
+|---|---|
+| 40 Hz – 5 kHz | **0.036 dB** |
+| 31 Hz – 10 kHz | 0.110 dB |
+| 20 Hz – 20 kHz | 0.377 dB |
+
+La caduta a 20 kHz è il residuo della scheda dopo la correzione, non un limite
+dello stadio. In basso la risposta non raggiunge i −0.5 dB nemmeno a 5 Hz.
+
+### La rotazione di fase
+
+La fase misurata vale −180°: lo stadio inverte, come previsto per un common
+source. Quello che conta è lo **scarto** da 180°, cioè la rotazione introdotta
+dai poli passa-alto.
+
+| frequenza | rotazione |
+|---|---|
+| 100 Hz | 1.14° |
+| 41 Hz | 3.01° |
+| **31 Hz** | **4.01°** |
+| 20 Hz | 6.26° |
+
+I poli sono stati collocati sotto i 2 Hz non per l'attenuazione, che a 31 Hz è
+già trascurabile, ma proprio per contenere questa rotazione. Il confronto con
+l'alternativa scartata quantifica la scelta:
+
+| a 31 Hz, il Si più basso del basso | rotazione |
+|---|---|
+| Tre poli a 34 Hz | 143° |
+| **Questo circuito, misurato** | **4.01°** |
+
+### Limiti della misura
+
+L'interfaccia ha i propri punti a −3 dB a 5.9 Hz e 22.4 kHz, con 1.2 dB di
+planarità in banda audio. La calibrazione li corregge, ma la correzione non è
+esatta dove il filtro della scheda è ripido.
+
+L'effetto si legge nel confronto con la previsione: 4.01° misurati contro 4.91°
+calcolati a 31 Hz, e −0.49 dB contro −0.60 a 5 Hz. Entrambi inferiori al
+previsto e nella stessa proporzione, come ci si attende da una correzione che
+sovrastima il filtro della scheda.
+
+I poli dichiarati a 0.72 e 1.6 Hz restano quindi risultati di simulazione: stanno
+un ordine di grandezza sotto ciò che questa catena di misura può risolvere.
+
+---
+
+## Distorsione
+
+Sinusoide a 100 Hz — la stessa frequenza della simulazione — analizzata con
+l'RTA di REW: FFT da 64k, finestra di Hann, 16 medie.
+
+Il residuo dello strumento è stato misurato per primo, in anello chiuso e allo
+stesso livello:
+
+| | scheda sola |
+|---|---|
+| 2ª armonica | 0.0016 % |
+| 3ª armonica | 0.00030 % |
+
+Due ordini di grandezza sotto il segnale da misurare: trascurabile.
+
+### I tre punti
+
+| ampiezza | H2 | H3 | livello all'ADC |
+|---|---|---|---|
+| 0.100 Vpk | 0.080 % | 0.0025 % | −22 dBFS |
+| 0.305 Vpk | 0.25 % | 0.017 % | −12.3 dBFS |
+| 0.997 Vpk | 0.60 % | 0.34 % | −9.8 dBFS |
+
+### Le leggi di scala
+
+Lo sviluppo in serie prevede H2 lineare nell'ampiezza e H3 quadratica.
+
+| intervallo | esponente H2 | esponente H3 |
+|---|---|---|
+| 0.100 → 0.305 Vpk | **1.024** | 1.723 |
+| 0.305 → 0.997 Vpk | 0.740 | 2.533 |
+
+Nel primo tratto la seconda armonica è lineare **entro il 2 %**: la formula di
+progetto $H_2/H_1 = A/(4 V_{ov} F^2)$ risulta verificata sperimentalmente.
+
+Nel secondo tratto la relazione si rompe: H2 comprime, H3 accelera.
+
+### Dove finisce la validità del modello
+
+La rottura ha una causa precisa, che si vede calcolando il **margine di
+saturazione istantaneo** — quanto resta fra $V_{DS}$ e $V_{ov}$ nel punto
+peggiore della sinusoide, con il drain al minimo e il source al massimo:
+
+| ampiezza | margine |
+|---|---|
+| 0.100 Vpk | +2.763 V |
+| 0.305 Vpk | +2.239 V |
+| **0.997 Vpk** | **+0.469 V** |
+
+A un volt di picco il margine scende sotto il mezzo volt. Il JFET è ancora in
+saturazione e non tosa, ma lavora appena sopra il confine, dove la legge
+quadratica pura non lo descrive più. Ne conseguono i termini di ordine superiore
+visibili nello spettro e la compressione della seconda armonica.
+
+Il confronto con l'esemplare usato in simulazione spiega perché lì il fenomeno
+non emergeva:
+
+| | margine a 1.0 Vpk |
+|---|---|
+| Esemplare nominale, 9.00 V | +0.736 V |
+| Pezzo 6, 8.74 V | +0.461 V |
+
+Il pezzo 6 ha $V_{ov}$ più alta e drain più basso, e la pila era scarica di un
+quarto di volt: il margine si riduce del 37 %.
+
+### Conseguenza di progetto
+
+Il clipping dichiarato a 1.96 Vpk è corretto: è dove il segnale viene tosato. Ma
+la legge di progetto smette di valere **già a metà di quel valore**. Fra 1 e
+2 Vpk lo stadio non tosa e non è più il dispositivo quadratico che il modello
+descrive.
+
+Non è un limite operativo: un basso passivo produce due o trecento millivolt,
+dove il margine supera i due volt e la legge regge. È però un confine di validità
+che la simulazione non aveva messo in evidenza, e che la misura ha localizzato.
+
+---
+
 ## Misurato e dedotto
 
-Il punto di lavoro è misurato: sono tensioni lette ai capi di componenti noti.
+Sono dati sperimentali il **punto di lavoro**, che sono tensioni lette ai capi di
+componenti noti, e il **guadagno**, che è un rapporto fra tensioni misurate.
 
-Il guadagno **non lo è**. È ricavato dal punto di lavoro applicando il modello a
-piccolo segnale, con $\lambda$ = 2.5 mS assunto dal modello SPICE e non verificato
-su questi esemplari. Una misura diretta richiede un generatore di segnale ed è
-il passo successivo.
+Restano grandezze derivate $g_m$ e $F$, calcolate dal punto di lavoro attraverso
+il modello a piccolo segnale.
 
-Anche $g_m$ e $F$ sono grandezze derivate, non lette.
+Resta non verificato $\lambda$, la modulazione di canale: vale 2.5 mS per
+assunzione del modello SPICE e non è stato misurato su questi esemplari.
+
+Sono misurate anche **planarità e rotazione di fase** in banda audio, entro i
+limiti della catena di misura descritti sopra, e la **distorsione armonica** ai
+tre livelli riportati.
+
+Resta non verificato $\lambda$, e con esso l'esatta ripartizione fra i due
+meccanismi che generano la terza armonica.
 
 ---
 
@@ -157,6 +333,23 @@ componenti e questa sessione.
 Non è possibile attribuirlo con questa strumentazione: 0.24 % sta dentro lo
 0.5 % di accuratezza dichiarata del Fluke. Servirebbe un riferimento di tensione
 tarato per distinguere le tre ipotesi.
+
+### Il residuo sul guadagno è un'altra cosa
+
+Anche la misura del guadagno cade sotto la previsione, dello 0.5 % in lineare.
+Sarebbe comodo attribuirla alla stessa causa, ma non regge: il guadagno è un
+**rapporto** fra due tensioni, e in un rapporto l'errore di guadagno dello
+strumento si semplifica. Qualunque cosa spieghi i residui in continua, non
+spiega questo.
+
+Nella catena che porta al guadagno previsto c'è un solo parametro che non è
+stato misurato: $\lambda$, la modulazione di canale, presa a 2.5 mS dal modello
+SPICE. Entra attraverso $r_o = 1/(\lambda I_d)$, e quindi nella resistenza di
+carico vista dal drain.
+
+Rifacendo il conto a ritroso, il valore che riproduce esattamente la misura è
+**4.1 mS**. È un'ipotesi coerente e verificabile: basterebbe misurare la
+pendenza di $I_D$ contro $V_{DS}$ in saturazione su questi stessi esemplari.
 
 ---
 
