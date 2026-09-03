@@ -50,11 +50,11 @@ Un pickup passivo non è un generatore ideale: è un'induttanza di 2÷5 H in ser
 
 ## Da dove viene la distorsione
 
-Il JFET in saturazione segue $I_D = \beta\,(V_{GS} - V_p)^2$. Sviluppando attorno al punto di lavoro, lo sviluppo si ferma al secondo ordine — perché la funzione è già un polinomio di secondo grado. Una legge quadratica pura produce quindi una sola armonica: la seconda.
+Il JFET in saturazione segue $I_D = \beta (V_{GS} - V_p)^2$. Sviluppando attorno al punto di lavoro, lo sviluppo si ferma al secondo ordine — perché la funzione è già un polinomio di secondo grado. Una legge quadratica pura produce quindi una sola armonica: la seconda.
 
 Generalizzando a $i = K x^{n}$, il coefficiente di terzo ordine contiene il fattore $(n-1)(n-2)$, che per $n = 2$ si annulla.
 
-$$\frac{H_2}{H_1} = (n-1)\,\frac{A}{4X} \qquad \frac{H_3}{H_1} = \frac{(n-1)(n-2)}{24}\left(\frac{A}{X}\right)^{2}$$
+$$\frac{H_2}{H_1} = (n-1) \frac{A}{4X} \qquad \frac{H_3}{H_1} = \frac{(n-1)(n-2)}{24}\left(\frac{A}{X}\right)^{2}$$
 
 Eppure H3 c'è: 0.00995 % a 300 mVpk. E cresce col quadrato dell'ampiezza — 0.00117 / 0.00995 / 0.1214 per 0.1, 0.3 e 1.0 V, cioè ×8.5 e ×12.2 contro ×9 e ×11.1 previsti. Non è rumore, è un meccanismo vero che il modello ideale non descrive.
 
@@ -64,11 +64,11 @@ Due contributi, entrambi assenti dalla quadratica pura.
 
 Il secondo contributo è `LAMBDA`, la modulazione di canale:
 
-$$I_D = \beta\,(V_{GS}-V_p)^2\,(1 + \lambda V_{DS})$$
+$$I_D = \beta (V_{GS}-V_p)^2 (1 + \lambda V_{DS})$$
 
-Siccome $v_{ds} \approx -A_v\,v_{gs}$, quel prodotto contiene un termine cubico:
+Siccome $v_{ds} \approx -A_v v_{gs}$, quel prodotto contiene un termine cubico:
 
-$$I_D \;\propto\; v_{gs}^2\,(1 - \lambda A_v v_{gs}) \;=\; v_{gs}^2 - \lambda A_v\,v_{gs}^3$$
+$$I_D \propto v_{gs}^2 (1 - \lambda A_v v_{gs}) = v_{gs}^2 - \lambda A_v v_{gs}^3$$
 
 Il termine in $v_{gs}^3$ è proporzionale al guadagno: cresce quando lo stadio amplifica di più.
 
@@ -164,6 +164,30 @@ Condizioni di misura, analisi degli scarti e foto del banco:
 
 ---
 
+## Blocco 2 — volume e buffer
+
+Potenziometro da 100 kΩ seguito da un inseguitore di tensione, fra lo stadio d'ingresso e l'equalizzatore.
+
+Il buffer non è un lusso. Il blocco 1 esce con 6.8 kΩ d'impedenza, e un potenziometro caricato dallo stadio successivo non attenua più secondo la propria legge: con un carico da 100 kΩ l'errore vale zero agli estremi della corsa e **2.06 dB a metà**. Il carico non attenua la legge del potenziometro, la deforma — e una progressione scelta per essere uniforme all'orecchio smette di esserlo.
+
+Il fondo del potenziometro torna a VMID anziché a massa. Così il cursore si trova già alla tensione di polarizzazione dell'operazionale, non serve un condensatore di accoppiamento, e sulla pista non scorre corrente continua.
+
+**Il limite scoperto in fase di progetto riguarda l'operazionale.** L'intervallo di modo comune del TL072 si ferma circa 4 V sopra il rail negativo: con alimentazione singola a 9 V e VMID a 4.5 V restano 0.5 V di margine verso il basso, contro i 3.2 Vpk che il blocco 1 può consegnare.
+
+| | limite |
+|---|---|
+| escursione del blocco 1 dopo il potenziometro | ≈ 3.2 Vpk |
+| escursione d'uscita del TL072 | ≈ 3.0 Vpk |
+| **modo comune all'ingresso del TL072** | **≈ 0.5 Vpk** |
+
+Il buffer è quindi il collo di bottiglia della catena, con circa 16 dB di svantaggio sullo stadio che lo precede. La via d'uscita preferita è l'alimentazione a 18 V con charge pump, già prevista per superare il vincolo di guadagno del blocco 1: risolve entrambi i problemi con un solo componente.
+
+Il punto di lavoro è verificato sul circuito montato — VMID, cursore e uscita del buffer tutti a metà alimentazione. Le misure in alternata attendono il potenziometro A100K.
+
+Documentazione tecnica: [`02_Volume_Buffer/README.md`](02_Volume_Buffer/README.md)
+
+---
+
 ## Riprodurre le simulazioni
 
 Serve [LTspice](https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html).
@@ -226,7 +250,9 @@ La legge è stata ricavata sui primi quattro esemplari e poi applicata agli altr
 - [x] Caratterizzazione di 22 esemplari
 - [x] Montaggio circuito
 - [x] Misure sul circuito montato
-- [ ] Blocco 2 — controllo di volume e buffer d'uscita
+- [x] Blocco 2 — progetto e validazione in simulazione
+- [x] Blocco 2 — montaggio e punto di lavoro
+- [ ] Blocco 2 — misure in alternata (attesa del potenziometro)
 - [ ] Blocco 3 — equalizzatore Baxandall a 3 bande
 - [ ] Blocco 4 — interfacciamento al DSP
 
