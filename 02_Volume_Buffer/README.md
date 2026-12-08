@@ -1,14 +1,14 @@
-# Blocco 2 — Volume e buffer
+# Blocco 2: volume e buffer
 
-Controllo di volume passivo seguito da un inseguitore di tensione. Sta fra il blocco 1 e l'equalizzatore, e il suo compito è disaccoppiare i due.
+Un controllo di volume passivo seguito da un inseguitore di tensione. Sta fra il blocco 1 e l'equalizzatore e serve a disaccoppiarli.
 
 ---
 
-## Perché esiste
+## Perché serve il buffer
 
-Il blocco 1 esce dal drain, quindi con un'impedenza pari a `Rd` = 6.8 kΩ. Se il volume fosse l'ultimo elemento della catena il problema non si porrebbe, ma a valle c'è un equalizzatore con impedenza d'ingresso finita, e un potenziometro caricato non attenua più secondo la propria legge.
+Il blocco 1 esce dal drain, con un'impedenza pari a `Rd` = 6.8 kΩ. Se il volume fosse l'ultimo elemento della catena andrebbe bene così, ma dopo c'è un equalizzatore con impedenza d'ingresso finita, e un potenziometro caricato non segue più la sua legge di attenuazione.
 
-L'entità dell'errore, con un carico da 100 kΩ applicato direttamente al cursore:
+Ho calcolato l'errore con un carico da 100 kΩ attaccato direttamente al cursore:
 
 | posizione $x$ | attenuazione ideale | con carico 100 kΩ | errore |
 |---|---|---|---|
@@ -18,19 +18,19 @@ L'entità dell'errore, con un carico da 100 kΩ applicato direttamente al cursor
 | 0.7 | −3.67 dB | −5.55 dB | −1.88 dB |
 | 0.9 | −1.49 dB | −2.64 dB | −1.15 dB |
 
-Il punto non è la perdita in sé — due decibel si recuperano altrove — ma il fatto che **l'errore cambia lungo la corsa**: è nullo agli estremi e massimo a metà. Il carico non attenua la legge del potenziometro, la deforma. Un potenziometro logaritmico scelto per avere una progressione uniforme all'orecchio smette di averla, e il difetto non è correggibile a valle.
+I due decibel persi si recupererebbero facilmente altrove. Il guaio è che l'errore cambia lungo la corsa: zero agli estremi, massimo a metà. Il carico quindi deforma la legge del potenziometro, e un logaritmico scelto per dare una progressione uniforme all'orecchio smette di darla. Questo a valle non si corregge.
 
-Il buffer elimina il problema alla radice: l'ingresso a JFET del TL072 presenta un'impedenza dell'ordine di $10^{12}$ Ω, quindi il cursore lavora di fatto a vuoto e la legge resta quella del componente.
+Con il buffer il problema sparisce. L'ingresso a JFET del TL072 ha un'impedenza dell'ordine di $10^{12}$ Ω, il cursore lavora praticamente a vuoto e la legge resta quella del componente.
 
 ---
 
 ## Topologia
 
-**Il fondo del potenziometro torna a VMID, non a massa.** È la scelta che semplifica il blocco. VMID è insieme il riferimento in alternata — perché `C_MID` la porta a massa dinamicamente — e il punto di polarizzazione in continua dell'ingresso dell'operazionale. Il cursore si trova quindi già alla tensione giusta, e fra potenziometro e operazionale non serve alcun condensatore di accoppiamento.
+Il fondo del potenziometro va a VMID e non a massa, e questo semplifica parecchio il blocco. VMID fa due lavori: è il riferimento in alternata, perché `C_MID` la porta a massa dinamicamente, ed è la polarizzazione in continua dell'ingresso dell'operazionale. Il cursore si trova già alla tensione giusta, quindi fra potenziometro e operazionale non serve nessun condensatore di accoppiamento.
 
-C'è anche un vantaggio meccanico: **sul potenziometro non scorre corrente continua**, perché entrambi i suoi estremi stanno a 4.5 V in continua. È la condizione che evita il fruscio quando la pista si consuma.
+C'è anche un vantaggio meccanico. Entrambi gli estremi della pista stanno a 4.5 V in continua, quindi sul potenziometro non scorre corrente continua, ed è questo che evita il fruscio quando la pista comincia a consumarsi.
 
-**Guadagno unitario.** Il blocco non amplifica: il guadagno della catena resta quello del blocco 1. L'amplificazione vera è collocata a valle, dove l'headroom costa poco.
+Il buffer è a guadagno unitario. Il guadagno della catena fin qui resta quello del blocco 1; l'amplificazione vera la faccio più a valle, dove l'headroom costa poco.
 
 ---
 
@@ -45,29 +45,29 @@ C'è anche un vantaggio meccanico: **sul potenziometro non scorre corrente conti
 | `Cb` | 1 µF | polo a **1.75 Hz** sul carico da 100 kΩ |
 | `Rterm` | 1 MΩ | scarica `Cb` quando l'uscita è scollegata, per evitare il transiente all'inserimento del jack |
 
-L'inserzione del potenziometro costa **0.571 dB**, essendo $100/(100 + 6.8)$ il partitore fra `Rd` e la resistenza totale della pista.
+Il potenziometro ha una perdita d'inserzione di 0.571 dB, dovuta al partitore $100/(100 + 6.8)$ fra `Rd` e la resistenza totale della pista.
 
 ---
 
 ## Impedenza vista dal buffer
 
-Il cursore presenta al buffer il parallelo fra la parte inferiore della pista e la parte superiore in serie all'impedenza d'uscita del blocco 1. Il massimo si trova risolvendo in $x$:
+Dal lato del buffer il cursore presenta il parallelo fra la parte inferiore della pista e la parte superiore in serie all'impedenza d'uscita del blocco 1. Risolvendo in $x$ si trova il massimo:
 
 $$Z_{w,max} = \frac{R_{pot} + R_{out}}{4} = \frac{100 + 6.8}{4} = 26.7\ \text{k}\Omega$$
 
-raggiunto a $x = 0.534$. La simulazione lo conferma al terzo decimale.
+che cade a $x = 0.534$. La simulazione dà lo stesso valore al terzo decimale.
 
-Il valore conta per due motivi. È l'impedenza che genera rumore termico all'ingresso del buffer — 26.7 kΩ danno 21 nV/√Hz, che a metà corsa è il contributo di rumore dominante dell'intero blocco. Ed è l'impedenza che, insieme alla capacità d'ingresso dell'operazionale, fissa il polo passa-basso: con i 3 pF tipici del TL072 il taglio cade a 2 MHz, quindi irrilevante.
+Questo numero mi interessa per due ragioni. È l'impedenza che genera rumore termico all'ingresso del buffer: 26.7 kΩ fanno 21 nV/√Hz, e a metà corsa è il contributo di rumore più grande di tutto il blocco. Ed è anche l'impedenza che, con la capacità d'ingresso dell'operazionale, fissa un polo passa-basso; con i 3 pF tipici del TL072 cade a 2 MHz, quindi non ha importanza.
 
 ---
 
 ## Il limite del TL072 a 9 V
 
-Questo è il vincolo che il blocco eredita dall'alimentazione a pila, ed è più stretto di quanto sembri.
+Questo vincolo il blocco lo eredita dall'alimentazione a pila, ed è più stretto di quanto sembri a prima vista.
 
-L'intervallo di modo comune del TL072 arriva fino al rail positivo, ma **si ferma circa 4 V sopra il rail negativo**. È il comportamento tipico degli ingressi a JFET, ed è asimmetrico. Con alimentazione singola a 9 V e massa sul terminale negativo, l'intervallo utile va quindi da **4 V a 9 V**.
+Il modo comune del TL072 arriva fino al rail positivo ma si ferma circa 4 V sopra quello negativo. È un comportamento tipico degli ingressi a JFET, ed è asimmetrico. Con alimentazione singola a 9 V e massa sul negativo, l'intervallo utile va da 4 V a 9 V.
 
-Il buffer è un inseguitore, quindi la sua tensione di modo comune coincide con il segnale. Con VMID a 4.5 V restano **0.5 V di margine verso il basso**, contro i 4.5 V verso l'alto.
+Siccome il buffer è un inseguitore, la tensione di modo comune è il segnale stesso. Con VMID a 4.5 V restano 0.5 V di margine verso il basso, contro 4.5 V verso l'alto.
 
 | | limite |
 |---|---|
@@ -75,17 +75,27 @@ Il buffer è un inseguitore, quindi la sua tensione di modo comune coincide con 
 | escursione dell'uscita del TL072 (a ~1.5 V dai rail) | ≈ 3.0 Vpk |
 | **modo comune all'ingresso del TL072** | **≈ 0.5 Vpk** |
 
-Il buffer è il collo di bottiglia della catena con circa **16 dB di svantaggio** rispetto allo stadio che lo precede. E la modalità di guasto è sgradevole: superato l'intervallo di modo comune verso il basso, gli operazionali della famiglia TL07x possono invertire la fase dell'uscita anziché limitare dolcemente.
+Il collo di bottiglia della catena è quindi il buffer, con circa 16 dB di svantaggio rispetto allo stadio prima. E quando si supera il limite inferiore di modo comune, i TL07x possono invertire la fase dell'uscita invece di limitare dolcemente, che è il modo peggiore di rompersi.
 
-Va detto che i 4 V sono un limite **garantito**, non tipico: gli esemplari reali arrivano abitualmente molto più in basso, ed è il motivo per cui innumerevoli pedali usano il TL072 a 9 V senza problemi apparenti. Ma un progetto che funziona solo grazie al margine non dichiarato del costruttore non è un progetto verificabile.
+Va detto che quei 4 V sono un limite garantito, non tipico. Gli esemplari reali di solito scendono molto di più, ed è per questo che tanti pedali usano il TL072 a 9 V senza problemi evidenti. Però un progetto che funziona solo grazie al margine non dichiarato dal costruttore non lo posso verificare.
 
-**Tre vie d'uscita, in ordine di preferenza:**
+Le vie d'uscita che vedo, in ordine di preferenza:
 
-1. **Alimentazione a 18 V** con il charge pump già previsto per il blocco 1. VMID sale a 9 V, l'intervallo di modo comune diventa 4–18 V, e restano 5 V verso il basso. Risolve insieme questo problema e il vincolo di guadagno del primo stadio.
-2. **Operazionale con ingresso rail-to-rail** al posto del TL072, mantenendo i 9 V.
-3. **VMID asimmetrica**, spostata verso l'alto. Guadagna margine di modo comune ma lo perde sull'escursione d'uscita: non risolve, sposta.
+1. Alimentare a 18 V con il charge pump già previsto per il blocco 1. VMID sale a 9 V, il modo comune diventa 4–18 V e restano 5 V di margine verso il basso. Questa risolve anche il vincolo di guadagno del primo stadio.
+2. Sostituire il TL072 con un operazionale con ingresso rail-to-rail, restando a 9 V.
+3. Spostare VMID verso l'alto. Si guadagna margine di modo comune ma lo si perde sull'escursione d'uscita, quindi il problema si sposta e basta.
 
-La misura che decide è il test di headroom sul circuito montato — alzare il segnale finché qualcosa cede, e verificare quale dei tre limiti della tabella si presenta per primo.
+Ho scelto la prima, ma con un alimentatore esterno a 18 V al posto del charge pump. Il blocco 2 non cambia nessun componente: VMID sale da sola a circa 9 V perché è il punto medio di due resistenze uguali, e il buffer smette di essere il collo di bottiglia.
+
+Cambiano invece due numeri, perché l'impedenza d'uscita del blocco 1 passa da 6.8 a 16 kΩ:
+
+| | 9 V | 18 V |
+|---|---|---|
+| Perdita d'inserzione del potenziometro | 0.571 dB | 1.29 dB |
+| Impedenza massima al cursore, $(R_{pot}+R_{out})/4$ | 26.7 kΩ | 29.0 kΩ |
+| Rumore termico corrispondente | 21.0 nV/√Hz | 21.9 nV/√Hz |
+
+I valori delle sezioni precedenti si riferiscono al progetto a 9 V.
 
 ---
 
@@ -95,10 +105,10 @@ La misura che decide è il test di headroom sul circuito montato — alzare il s
 |---|---|
 | Simulazione `.op` | verificata: VMID, cursore e uscita dell'operazionale tutti a 4.5 V |
 | Simulazione `.ac` | verificata con `.step` su sette posizioni del potenziometro |
-| Montaggio su breadboard | **continua verificata** |
-| Misure in alternata | **da fare** |
+| Breadboard a 9 V | continua verificata |
+| Breadboard a 18 V | continua verificata, insieme al resto della catena |
 
-Punto di lavoro misurato sul circuito montato, con pila da 9.53 V:
+Il primo montaggio, con la pila a 9.53 V:
 
 | nodo | atteso | misurato |
 |---|---|---|
@@ -107,7 +117,18 @@ Punto di lavoro misurato sul circuito montato, con pila da 9.53 V:
 | uscita del buffer | 4.77 V | 4.8 V |
 | alimentazione positiva del TL072 | 9.53 V | 9.53 V |
 
-Le misure in alternata attendono il potenziometro A100K, non ancora reperito. Nel frattempo la pista è emulata con coppie di resistenze fisse.
+A 18 V, con la rotaia a circa 17.9 V dopo il diodo di protezione, VMID e l'uscita del buffer stanno entrambe a circa 8.9 V. Nella versione su millefori il potenziometro A100K resta fuori dalla scheda, come gli altri comandi, e si collega con tre fili. Le carcasse dei potenziometri conviene metterle a massa: il ronzio misurato cala di 4.5 dB.
+
+Il 6/11/2026 ho misurato in REW la legge del volume sulla catena completa a 18 V. Le curve non le ho salvate, i numeri sì; sono letti dal grafico di REW, e le curve sono da rifare sulla millefori. La pista del potenziometro misura 99.5 kΩ.
+
+| resistenza fra cursore e linguetta 1 | attenuazione misurata | prevista |
+|---|---|---|
+| 99.2 kΩ (massimo) | ≈ 0 dB | 0 dB |
+| 51.1 kΩ | −6.0 dB | −5.8 dB |
+| 18.04 kΩ | −15.0 dB | −14.8 dB |
+| 9.36 kΩ | −21.7 dB | −20.5 dB |
+
+Le altre misure sulla catena completa sono nel README del blocco 3.
 
 ---
 
@@ -117,4 +138,4 @@ Le misure in alternata attendono il potenziometro A100K, non ancora reperito. Ne
 |---|---|
 | `Blocchi_1e2.asc` | blocco 1 e blocco 2 in cascata; `.op` e `.ac` con `.step` sul potenziometro |
 
-La simulazione comprende entrambi i blocchi perché l'impedenza d'uscita del blocco 1 entra nel dimensionamento del partitore, e separarli darebbe risultati sbagliati.
+Ho simulato i due blocchi insieme perché l'impedenza d'uscita del blocco 1 entra nel dimensionamento del partitore: separandoli i risultati sarebbero sbagliati.

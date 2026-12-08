@@ -6,8 +6,6 @@ acquisti/
 # ============================================================
 #  BLOCCHI NON ANCORA PRONTI
 # ============================================================
-03_Equalizzatore/
-
 _archivio/
 
 # ============================================================
@@ -20,6 +18,8 @@ _archivio/
 *.db
 *.fft
 *.meas
+# eccezione: il log con i risultati della .four citati nel README del blocco 3
+!03_Equalizzatore/finale_2026-11-06.log
 
 # ============================================================
 #  TEMPORANEI

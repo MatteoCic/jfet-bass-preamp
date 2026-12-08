@@ -1,0 +1,92 @@
+* ============================================================
+*  BLOCCO 3 - Equalizzatore a 3 bande + guadagno di recupero
+*  Bassi  shelving  100 Hz   +-12 dB
+*  Medi   campana   500 Hz   +-12 dB   Q = 0.95
+*  Alti   shelving  3 kHz    +-12 dB
+*  Guadagno di recupero  +9.6 dB
+*
+*  Aprire in LTspice (File > Open, tipo "All Files") ed eseguire.
+*  Le tre posizioni b, m, t vanno da 0 (attenuazione) a 1 (esaltazione).
+*  Con tutte e tre a 0.5 la risposta e' piatta per simmetria.
+* ============================================================
+
+.param b=0.5 m=0.5 t=0.5
+.param P=100k
+
+Vin IN 0 AC 1
+
+* ------------------------------------------------------------
+*  STADIO A - bassi e alti, Baxandall in configurazione invertente
+*  Le due reti lavorano in parallelo verso lo stesso nodo di somma VG.
+*  Ogni rete e' simmetrica rispetto a IN e OBT: con il cursore al
+*  centro la risposta e' esattamente piatta a ogni frequenza, e la
+*  piattezza e' una proprieta' della topologia, non una taratura.
+* ------------------------------------------------------------
+RB1  IN   BA   33k
+RB2  OBT  BB   33k
+RBA  BA   VG   {P*(1-b)}
+RBB  VG   BB   {P*b}
+CB   BA   BB   27n
+
+RT1  IN   TA   15k
+RT2  OBT  TB   15k
+RTA  TA   TW   {P*(1-t)}
+RTB  TW   TB   {P*t}
+CT   TW   VG   1.2n
+
+XA   0    VG   OBT   opamp
+
+* ------------------------------------------------------------
+*  STADIO B - medi, topologia differenziale
+*  Il potenziometro sta fra i due ingressi dell'operazionale e il
+*  cursore va a massa attraverso un risonante serie. Serve questa
+*  topologia e non quella invertente perche' il giratore sintetizza
+*  un'induttanza VERSO MASSA: in configurazione invertente la sua
+*  corrente non raggiungerebbe il nodo di somma.
+* ------------------------------------------------------------
+RM1  OBT  MA   33k
+RM2  OM   MB   33k
+RMA  MA   MW   {P*m}
+RMB  MW   MB   {P*(1-m)}
+CS   MW   MD   15n
+RD   MD   X    8.2k
+
+*  Giratore: induttanza simulata verso massa, L = RG1 * RG2 * CG = 6.6 H
+*  Con CS = 15n la risonanza cade a 506 Hz.
+*  Per il semi-parametrico, RG2 diventa 100k fissi + 470k variabili:
+*  f0 si sposta da 876 Hz a 390 Hz.
+RG1  X    GOUT 1k
+CG   X    GY   22n
+RG2  GY   0    300k
+XG   GY   GOUT GOUT  opamp
+
+XB   MA   MB   OM    opamp
+
+* ------------------------------------------------------------
+*  STADIO C - guadagno di recupero, invertente
+*  Invertente per compensare l'inversione dello stadio A:
+*  la polarita' complessiva del blocco e' cosi' conservata.
+* ------------------------------------------------------------
+RI   OM   VG3  33k
+RF   OUT  VG3  100k
+XC   0    VG3  OUT   opamp
+
+* ------------------------------------------------------------
+*  Operazionale ideale. Sostituire con il modello del TL072 per
+*  verificare rumore, slew rate e margine di modo comune a 18 V.
+* ------------------------------------------------------------
+.subckt opamp p n o
+E1 o 0 p n 1Meg
+.ends
+
+* ------------------------------------------------------------
+*  Analisi. Scommentare una riga .step alla volta.
+* ------------------------------------------------------------
+.ac dec 200 1 100k
+
+.step param b list 0 0.25 0.5 0.75 1
+;.step param m list 0 0.25 0.5 0.75 1
+;.step param t list 0 0.25 0.5 0.75 1
+
+.options plotwinsize=0 numdgt=7
+.end
